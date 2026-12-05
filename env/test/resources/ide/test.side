@@ -225,7 +225,7 @@
       "id": "0f801cca-fee4-45de-a6f9-98cd8957dd46",
       "comment": "",
       "command": "open",
-      "target": "/",
+      "target": "/test.html",
       "targets": [],
       "value": ""
     }, {
@@ -234,20 +234,6 @@
       "command": "setWindowSize",
       "target": "1680x960",
       "targets": [],
-      "value": ""
-    }, {
-      "id": "7adeb209-19d4-4729-87ac-7dd62cc4452a",
-      "comment": "",
-      "command": "click",
-      "target": "linkText=test.html",
-      "targets": [
-        ["linkText=test.html", "linkText"],
-        ["css=li:nth-child(6) > a", "css:finder"],
-        ["xpath=//a[contains(text(),'test.html')]", "xpath:link"],
-        ["xpath=//a[contains(@href, 'test.html')]", "xpath:href"],
-        ["xpath=//li[6]/a", "xpath:position"],
-        ["xpath=//a[contains(.,'test.html')]", "xpath:innerText"]
-      ],
       "value": ""
     }, {
       "id": "25853ec5-a129-4b8f-8137-573efd0ddd13",
@@ -318,7 +304,7 @@
       "id": "840284c3-46dd-44de-b11d-1fbc143073c3",
       "comment": "",
       "command": "open",
-      "target": "/",
+      "target": "/test.html",
       "targets": [],
       "value": ""
     }, {
@@ -327,20 +313,6 @@
       "command": "setWindowSize",
       "target": "1680x960",
       "targets": [],
-      "value": ""
-    }, {
-      "id": "19dfd1c7-bfb5-4cb7-b64d-f6908ac59e99",
-      "comment": "",
-      "command": "click",
-      "target": "linkText=test.html",
-      "targets": [
-        ["linkText=test.html", "linkText"],
-        ["css=li:nth-child(6) > a", "css:finder"],
-        ["xpath=//a[contains(text(),'test.html')]", "xpath:link"],
-        ["xpath=//a[contains(@href, 'test.html')]", "xpath:href"],
-        ["xpath=//li[6]/a", "xpath:position"],
-        ["xpath=//a[contains(.,'test.html')]", "xpath:innerText"]
-      ],
       "value": ""
     }, {
       "id": "c7c545db-cfeb-4a9c-acaa-ca64cb44cb52",
@@ -584,16 +556,9 @@
     "commands": [{
       "id": "68ae59cd-0f84-4428-858e-489c37e970dd",
       "comment": "",
-      "command": "click",
-      "target": "linkText=test.html",
-      "targets": [
-        ["linkText=test.html", "linkText"],
-        ["css=li:nth-child(6) > a", "css:finder"],
-        ["xpath=//a[contains(text(),'test.html')]", "xpath:link"],
-        ["xpath=//a[contains(@href, 'test.html')]", "xpath:href"],
-        ["xpath=//li[6]/a", "xpath:position"],
-        ["xpath=//a[contains(.,'test.html')]", "xpath:innerText"]
-      ],
+      "command": "open",
+      "target": "/test.html",
+      "targets": [],
       "value": ""
     }, {
       "id": "d603cc03-4cc7-4a1d-a61f-ad04d984943f",
@@ -635,7 +600,7 @@
       "id": "af046c62-d3e2-445b-a8b4-53a16251705f",
       "comment": "",
       "command": "open",
-      "target": "/",
+      "target": "/test.html",
       "targets": [],
       "value": ""
     }, {
@@ -644,20 +609,6 @@
       "command": "setWindowSize",
       "target": "1680x960",
       "targets": [],
-      "value": ""
-    }, {
-      "id": "f61f5864-2bff-4602-a699-1121563fbbd0",
-      "comment": "",
-      "command": "click",
-      "target": "linkText=test.html",
-      "targets": [
-        ["linkText=test.html", "linkText"],
-        ["css=li:nth-child(6) > a", "css:finder"],
-        ["xpath=//a[contains(text(),'test.html')]", "xpath:link"],
-        ["xpath=//a[contains(@href, 'test.html')]", "xpath:href"],
-        ["xpath=//li[6]/a", "xpath:position"],
-        ["xpath=//a[contains(.,'test.html')]", "xpath:innerText"]
-      ],
       "value": ""
     }, {
       "id": "0aca6d60-ed01-4c1a-8c70-646524d94e26",
@@ -772,6 +723,24 @@
       "targets": [],
       "value": ""
     }, {
+      "id": "a6b95817-395c-46da-9e8b-66a04ec92496",
+      "comment": "",
+      "command": "assertTitle",
+      "target": "Webdriver Test Document",
+      "targets": [],
+      "value": ""
+    }]
+  }, {
+    "id": "f69fcff4-deb1-4454-87c3-78992bd39652",
+    "name": "test-assert-text",
+    "commands": [{
+      "id": "05e970df-7807-4792-9fb1-16ecda3a6cb5",
+      "comment": "",
+      "command": "open",
+      "target": "/test.html",
+      "targets": [],
+      "value": ""
+    }, {
       "id": "8eaccc84-008e-4a32-991d-168fdbccb3e4",
       "comment": "",
       "command": "assertText",
@@ -784,13 +753,6 @@
         ["xpath=//input[7]", "xpath:position"]
       ],
       "value": "Text with a 'quote"
-    }, {
-      "id": "a6b95817-395c-46da-9e8b-66a04ec92496",
-      "comment": "",
-      "command": "assertTitle",
-      "target": "Webdriver Test Document",
-      "targets": [],
-      "value": ""
     }]
   }],
   "suites": [{
