@@ -1071,6 +1071,7 @@ For multiple inputs, use `fill-human-multi`
 
 WARNING: The fill human functions can compete with browser form/input autocomplete and occassionally give unexpected results.
 We noticed this in our own tests for Microsoft Edge running on macOS.
+Safari can swallow keystrokes the same way; the <<opt-robust-fill>> driver option types those again.
 
 === Mouse Clicks
 
@@ -2499,6 +2500,22 @@ _Example:_ See <<http-proxy>> for an example usage.
 A *WebDriver*'s capabilities can be vendor-specific and can specify preferred options.
 Read WebDriver vendor docs before setting anything here.
 While reading docs, note that Etaoin passes along `:capabilities` under `firstMatch`.
+
+[id=opt-robust-fill,reftext=`:robust-fill`]
+=== `:robust-fill`
+
+_Default:_ `true`
+
+_Example:_ `:robust-fill false`
+
+Browser AutoFill can swallow keystrokes while a fill fn types; Safari sometimes loses one of the first characters typed into a login form's user name field.
+The fill fns watch the field's key and input events as they type, and type any swallowed keystrokes again.
+If keystrokes are still missing after 3 tries, they throw `:etaoin/keystrokes-lost`.
+Fields that change what is typed, such as input masks, are left alone.
+
+Only text, search, tel and password inputs and textareas are checked.
+Each fill makes two extra script calls.
+Switch it off with `:robust-fill false` on the driver, or for one call with `(fill (assoc driver :robust-fill false) q text)`.
 
 === Using Headless Drivers [[headless]]
 
