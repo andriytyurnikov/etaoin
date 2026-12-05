@@ -143,6 +143,11 @@
   [script vars]
   (str "return " (gen-script-arguments script vars)))
 
+(defn- css-string
+  "Returns `s` as a quoted CSS string."
+  [s]
+  (str \" (str/escape s {\\ "\\\\" \" "\\\"" \newline "\\a "}) \"))
+
 (defn make-query
   [target]
   (let [[type val] (str/split target #"=" 2)]
@@ -150,7 +155,11 @@
       "css"      {:css val}
       "xpath"    {:xpath val}
       "linkText" {:tag :a :fn/has-text val}
-      {:css (format "[%s]" target)})))
+      ;; id=..., name=... and any other attribute=value; the value is quoted,
+      ;; as an unquoted one must be a CSS identifier
+      (if val
+        {:css (format "[%s=%s]" type (css-string val))}
+        {:css (format "[%s]" target)}))))
 
 (defn make-absolute-url
   [base-url target]

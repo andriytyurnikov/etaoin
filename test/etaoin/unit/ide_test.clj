@@ -71,3 +71,11 @@
 (deftest vars-are-replaced-in-one-pass
   (is (= "${b} x" (ide-api/fill-str-with-vars "${a} ${b}" {:a "${b}" :b "x"})))
   (is (= "${unknown}" (ide-api/fill-str-with-vars "${unknown}" {:a "x"}))))
+
+(deftest attribute-locators-quote-the-value
+  (is (= {:css "[id=\"simple-input\"]"} (ide-api/make-query "id=simple-input")))
+  (is (= {:css "[id=\"1st\"]"} (ide-api/make-query "id=1st")))
+  (is (= {:css "[name=\"user[email]\"]"} (ide-api/make-query "name=user[email]")))
+  (is (= {:css "[name=\"say \\\"hi\\\" \\\\o/\"]"} (ide-api/make-query "name=say \"hi\" \\o/")))
+  (is (= {:css "[data-x=\"a=b\"]"} (ide-api/make-query "data-x=a=b")))
+  (is (= {:css "[disabled]"} (ide-api/make-query "disabled"))))
