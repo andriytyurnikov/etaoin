@@ -549,6 +549,27 @@
       "target": "check",
       "targets": [],
       "value": "14"
+    }, {
+      "id": "296cadaa-73a0-4d06-9776-fec98f314df0",
+      "comment": "",
+      "command": "store",
+      "target": "it's \"$1\" \\ ok",
+      "targets": [],
+      "value": "text"
+    }, {
+      "id": "e3463505-8539-4ea2-8c16-58650d94ba63",
+      "comment": "",
+      "command": "executeScript",
+      "target": "return ${text};",
+      "targets": [],
+      "value": "back"
+    }, {
+      "id": "a5d00e45-2383-49d8-bb3b-b4f9e653f17b",
+      "comment": "",
+      "command": "assert",
+      "target": "back",
+      "targets": [],
+      "value": "it's \"$1\" \\ ok"
     }]
   }, {
     "id": "aaefd818-0945-4ff0-8572-09f31a7c312d",

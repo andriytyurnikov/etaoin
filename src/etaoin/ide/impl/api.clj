@@ -112,30 +112,32 @@
    "TAB"          k/tab
    "UP"           k/arrow-up})
 
+(defn- replace-vars
+  "Replaces each ${name} in `s` that names a var in `vars` with `(f value)`.
+  One pass, so a value is inserted as is: neither read as a regex
+  replacement nor searched for further ${name}s."
+  [s vars f]
+  (str/replace s #"\$\{([^}]+)\}"
+               (fn [[match var-name]]
+                 (let [k (keyword var-name)]
+                   (if (contains? vars k)
+                     (f (get vars k))
+                     match)))))
+
 (defn fill-str-with-vars
   [string vars]
-  (reduce (fn [acc [k v]]
-            (let [pattern (re-pattern (format "\\$\\{%s\\}" (name k)))
-                  value   (str v)]
-              (str/replace acc pattern value))) string vars))
+  (replace-vars string vars str))
 
 (defn gen-send-key-input
   [input]
-  (let [pattern #"\$\{KEY_([^}]+)\}"
-        keys    (->> (re-seq pattern input)
-                     (map second)
-                     set)]
-    (reduce (fn [acc key]
-              (let [pattern (re-pattern (format "\\$\\{KEY_%s\\}" key))
-                    sp-key  (str (get special-keys key))]
-                (str/replace acc pattern sp-key))) input keys)))
+  (str/replace input #"\$\{KEY_([^}]+)\}"
+               (fn [[_ key]]
+                 (str (get special-keys key)))))
 
 (defn gen-script-arguments
   [script vars]
-  (reduce (fn [acc [k v]]
-            (let [pattern (re-pattern (format "\\$\\{%s\\}" (name k)))
-                  js-val  (str/replace (json/generate-string v) #"\"" "'")]
-              (str/replace acc pattern js-val))) script vars))
+  ;; a JSON value is also a JavaScript literal
+  (replace-vars script vars json/generate-string))
 
 (defn gen-expession-script
   [script vars]

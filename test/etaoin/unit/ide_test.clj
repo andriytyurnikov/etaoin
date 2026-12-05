@@ -62,3 +62,12 @@
 (deftest numpad-8-keys-send-numpad-8
   (is (= (str k/num-8) (ide-api/gen-send-key-input "${KEY_N8}")))
   (is (= (str k/num-8) (ide-api/gen-send-key-input "${KEY_NUMPAD8}"))))
+
+(deftest var-values-are-inserted-as-is
+  (let [vars {:v "it's \"$1\" \\ ok"}]
+    (is (= "say it's \"$1\" \\ ok" (ide-api/fill-str-with-vars "say ${v}" vars)))
+    (is (= "return \"it's \\\"$1\\\" \\\\ ok\";" (ide-api/gen-script-arguments "return ${v};" vars)))))
+
+(deftest vars-are-replaced-in-one-pass
+  (is (= "${b} x" (ide-api/fill-str-with-vars "${a} ${b}" {:a "${b}" :b "x"})))
+  (is (= "${unknown}" (ide-api/fill-str-with-vars "${unknown}" {:a "x"}))))

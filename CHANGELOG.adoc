@@ -27,6 +27,9 @@ On Safari, the IDE tests skip one `assertText` check and the `sendKeys` test, wh
 `verifyValue` and `verifySelectedValue` were skipped with a "not implemented" warning, and the other three failed with an exception.
 The `N8` and `NUMPAD8` keys now send numpad 8 rather than numpad 9.
 ({person}andriytyurnikov[@andriytyurnikov])
+** IDE file playback: a `${var}` reference is now replaced by the variable's value as is.
+A value containing `$` or `\` used to throw or come out altered, a string value containing a single quote broke the script of an `executeScript`, `if` or `while` command, and a value that itself contained `${...}` was expanded again.
+({person}andriytyurnikov[@andriytyurnikov])
 
 == v1.1.44 - 2026-12-04 [[v1.1.44]]
 
