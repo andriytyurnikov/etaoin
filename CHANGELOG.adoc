@@ -23,6 +23,10 @@ A release with an intentional breaking changes is marked with:
 ** {issue}727[#727]: IDE file playback is now tested on Safari.
 On Safari, the IDE tests skip one `assertText` check and the `sendKeys` test, where safaridriver's Get Element Text and Element Send Keys behave differently from chromedriver and geckodriver; the user guide describes both.
 ({person}andriytyurnikov[@andriytyurnikov])
+** IDE file playback: the `verify`, `verifyValue`, `verifySelectedValue`, `submit` and `storeAttribute` commands now work.
+`verifyValue` and `verifySelectedValue` were skipped with a "not implemented" warning, and the other three failed with an exception.
+The `N8` and `NUMPAD8` keys now send numpad 8 rather than numpad 9.
+({person}andriytyurnikov[@andriytyurnikov])
 
 == v1.1.44 - 2026-12-04 [[v1.1.44]]
 

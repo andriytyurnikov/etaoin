@@ -80,7 +80,7 @@
    "N5"           k/num-5
    "N6"           k/num-6
    "N7"           k/num-7
-   "N8"           k/num-9
+   "N8"           k/num-8
    "N9"           k/num-9
    "NULL"         k/unidentified
    "NUMPAD0"      k/num-0
@@ -91,7 +91,7 @@
    "NUMPAD5"      k/num-5
    "NUMPAD6"      k/num-6
    "NUMPAD7"      k/num-7
-   "NUMPAD8"      k/num-9
+   "NUMPAD8"      k/num-8
    "NUMPAD9"      k/num-9
    "NUM_PERIOD"   k/num-dot
    "NUM_PLUS"     k/num-+
@@ -403,8 +403,14 @@
 (defmethod run-command
   :storeAttribute
   [driver {:keys [target value]} & [{vars :vars}]]
-  (let [[locator attr-name] (str/split target "@" 2)
-        attr-val            (e/get-element-attr driver (make-query locator) attr-name)]
+  ;; the target is locator@attribute-name; split at the last @, because an xpath
+  ;; locator can contain @ too
+  (let [at        (or (str/last-index-of target "@")
+                      (throw (ex-info "The storeAttribute target must be locator@attribute-name"
+                                      {:target target})))
+        locator   (subs target 0 at)
+        attr-name (subs target (inc at))
+        attr-val  (e/get-element-attr driver (make-query locator) attr-name)]
     (swap! vars assoc (str->var value) attr-val)))
 
 (defmethod run-command
@@ -440,7 +446,7 @@
 (defmethod run-command
   :submit
   [driver {:keys [target]} & [{_vars :vars}]]
-  (e/fill-el driver (e/query (make-query target) {:tag :input}) k/enter))
+  (e/fill-el driver (e/query driver (make-query target) {:tag :input}) k/enter))
 
 (defmethod run-command
   :type
@@ -457,7 +463,7 @@
 
 (defmethod run-command
   :verify
-  [{:keys [target value command]} & [{vars :vars}]]
+  [_driver {:keys [target value command]} & [{vars :vars}]]
   (let [stored-value (str (get @vars (str->var target)))]
     (is (= stored-value value) (make-assert-msg command stored-value value))))
 
@@ -501,7 +507,7 @@
   (let [actual (e/absent? driver (make-query target))]
     (is (true? actual) (make-assert-msg command actual true))))
 
-(defmethod run-command
+(defmethods run-command
   [:verifyValue :verifySelectedValue]
   [driver {:keys [target value command]} & [{_vars :vars}]]
   (let [actual-val (e/get-element-value driver (make-query target))]

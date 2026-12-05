@@ -625,6 +625,13 @@
       "targets": [],
       "value": "1"
     }, {
+      "id": "935507db-e592-4e3c-8987-df731d2fe540",
+      "comment": "",
+      "command": "verify",
+      "target": "myVar",
+      "targets": [],
+      "value": "1"
+    }, {
       "id": "e5a5fd5e-1b38-4179-8293-b9738b0eb20d",
       "comment": "",
       "command": "click",
@@ -665,6 +672,13 @@
       "target": "id=simple-country",
       "targets": [],
       "value": "France"
+    }, {
+      "id": "6ad2b501-2caa-49cb-bf68-d785246d436e",
+      "comment": "",
+      "command": "verifySelectedValue",
+      "target": "id=simple-country",
+      "targets": [],
+      "value": "fr"
     }, {
       "id": "5a9fcdd4-aa4d-42c8-bf3f-c981e0d89a0d",
       "comment": "",
@@ -729,6 +743,41 @@
       "target": "Webdriver Test Document",
       "targets": [],
       "value": ""
+    }, {
+      "id": "c4ffe73d-6633-487f-8aee-630218d8fc5d",
+      "comment": "",
+      "command": "verifyValue",
+      "target": "id=input-attr",
+      "targets": [],
+      "value": "hello"
+    }, {
+      "id": "dabb6921-4828-45c7-9edc-25a96cefeeb5",
+      "comment": "",
+      "command": "storeAttribute",
+      "target": "id=input-attr@data-foo",
+      "targets": [],
+      "value": "dataFoo"
+    }, {
+      "id": "c287b33e-1335-4b96-8da5-85a3ec3b2eaf",
+      "comment": "",
+      "command": "assert",
+      "target": "dataFoo",
+      "targets": [],
+      "value": "foo"
+    }, {
+      "id": "9ba8ccd6-5f08-4261-b50b-ec1d2c112fc8",
+      "comment": "",
+      "command": "storeAttribute",
+      "target": "xpath=//input[@id='input-attr']@data-bar",
+      "targets": [],
+      "value": "dataBar"
+    }, {
+      "id": "44b04c4b-fd2f-4923-8b09-2c7c7bc9164c",
+      "comment": "",
+      "command": "assert",
+      "target": "dataBar",
+      "targets": [],
+      "value": "bar"
     }]
   }, {
     "id": "f69fcff4-deb1-4454-87c3-78992bd39652",
