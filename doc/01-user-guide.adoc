@@ -3133,7 +3133,10 @@ That's the same map that you pass into a driver at creation time.
 
 Please note the IDE support is still experimental.
 If you encounter unexpected behavior, feel free to open an issue.
-At the moment, we only support Chrome and Firefox for IDE files.
+At the moment, we support Chrome, Firefox and Safari for IDE files.
+On Safari, `assertText` sees an element's text as written in the page source, whitespace included, rather than as rendered.
+An explicit Shift in `sendKeys` is released before the next lowercase letter, where Chrome and Firefox keep it held.
+Scripts that rely on either behave differently on Safari.
 
 == Webdriver in Docker
 

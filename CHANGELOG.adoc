@@ -25,6 +25,9 @@ Previously the payload was reported verbatim, which meant text typed by `fill` (
 Credentials embedded in a `:webdriver-url` are stripped from the thrown map, as they already were from the log line.
 Set `ETAOIN_LOG_SECRETS` to `1`, `true` or `yes` to opt out and report payloads as-is.
 ({person}andriytyurnikov[@andriytyurnikov])
+** {issue}727[#727]: IDE file playback is now tested on Safari.
+On Safari, the IDE tests skip one `assertText` check and the `sendKeys` test, where safaridriver's Get Element Text and Element Send Keys behave differently from chromedriver and geckodriver; the user guide describes both.
+({person}andriytyurnikov[@andriytyurnikov])
 
 == v1.1.44 - 2026-12-04 [[v1.1.44]]
 
