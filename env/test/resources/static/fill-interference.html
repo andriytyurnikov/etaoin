@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>Fill interference</title>
+    </head>
+    <body>
+        <!-- A field swallows a keystroke here the way browser AutoFill does: it gets the
+             keydown, nothing prevents it, and no text goes in. Read-only from keydown to
+             keyup makes that happen. -->
+        <input id="fi-drop-once" type="text"><br>  <!-- swallows the 3rd character, once -->
+        <input id="fi-drop-on" type="text"><br>    <!-- swallows every character once it holds 2 -->
+        <input id="fi-upper" type="text"><br>      <!-- uppercases what is typed, like an input mask -->
+        <input id="fi-vanish" type="text"><br>     <!-- replaced by a fresh element once it holds 6 characters -->
+        <input id="fi-plain" type="text"><br>
+        <h3 id="fi-end">Document end</h3>
+        <script>
+            function swallowWhen(el, test) {
+                el.addEventListener('keydown', function (e) {
+                    if (e.key.length === 1 && test(el)) el.readOnly = true;
+                });
+                el.addEventListener('keyup', function () { el.readOnly = false; });
+            }
+
+            var swallowed = false;
+            swallowWhen(document.getElementById('fi-drop-once'), function (el) {
+                if (swallowed || el.value.length !== 2) return false;
+                return (swallowed = true);
+            });
+            swallowWhen(document.getElementById('fi-drop-on'), function (el) {
+                return el.value.length >= 2;
+            });
+
+            var upper = document.getElementById('fi-upper');
+            upper.addEventListener('input', function () {
+                upper.value = upper.value.toUpperCase();
+            });
+
+            var vanish = document.getElementById('fi-vanish');
+            vanish.addEventListener('input', function () {
+                if (vanish.value.length === 6) vanish.replaceWith(vanish.cloneNode());
+            });
+        </script>
+    </body>
+</html>
