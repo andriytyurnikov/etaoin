@@ -2759,16 +2759,151 @@
 (defn- make-input* [text & more]
   (codepoints (apply str text more)))
 
+(def ^:private robust-fill-tries
+  "How many times a fill types before giving up on keystrokes going missing."
+  3)
+
+(defn- send-keys-el [driver el text]
+  (execute {:driver driver
+            :method :post
+            :path   [:session (:session driver) :element el :value]
+            :data   {:text text}}))
+
+(defn- robust-fill? [driver]
+  (not (false? (:robust-fill driver))))
+
+(defn- checkable-text?
+  "True when `text` holds no WebDriver special keys, which live in a private use
+  area, and no line breaks: typing it should add exactly `text`."
+  [text]
+  (not (re-find #"[-\r\n]" text)))
+
+(defn- try-read
+  "Return `(f)`, or nil if it throws: a check that cannot run must not fail a fill
+  the WebDriver accepted."
+  [f]
+  (try (f)
+       (catch Exception ex
+         (log/debug ex "Skipping robust fill check")
+         nil)))
+
+(def ^:private watch-keystrokes-js
+  "Start recording the key and input events an element gets. Returns its value and
+  maxlength, or null when its text cannot be checked: it is not a textarea or a
+  text-like input (email and url inputs trim whitespace), or it is read-only or
+  disabled."
+  "var el = arguments[0], prev = window.__etaoinKeystrokes;
+   if (prev) prev.stop();
+   var textual = el.tagName === 'TEXTAREA' ||
+     (el.tagName === 'INPUT' && /^(text|search|tel|password)$/.test(el.type));
+   if (!textual || el.readOnly || el.disabled) return null;
+   var events = [], types = ['keydown', 'beforeinput', 'input'];
+   var rec = function (e) { events.push(e); };
+   types.forEach(function (t) { el.addEventListener(t, rec, true); });
+   window.__etaoinKeystrokes = {el: el, events: events, stop: function () {
+     types.forEach(function (t) { el.removeEventListener(t, rec, true); });
+     delete window.__etaoinKeystrokes; }};
+   return [el.value, el.maxLength];")
+
+(def ^:private recorded-keystrokes-js
+  "Stop recording. Returns the element's value and its events as
+  [type, key or inputType, defaultPrevented], or null if nothing was recording it."
+  "var w = window.__etaoinKeystrokes;
+   if (!w || w.el !== arguments[0]) return null;
+   w.stop();
+   return [w.el.value, w.events.map(function (e) {
+     return [e.type, e.type === 'keydown' ? e.key : e.inputType, e.defaultPrevented]; })];")
+
+(defn- editing-key? [k]
+  (and (string? k)
+       (or (= "Backspace" k)
+           (= 1 (count (codepoints k))))))
+
+(defn- swallowed-keystrokes
+  "Return the positions, among keystrokes that edit text, of those the element got
+  but did not act on: no input event followed and nothing prevented them. That is
+  how browser AutoFill loses keystrokes. A page that changes or rejects typed text,
+  such as an input mask, still gets the input event or prevents the keystroke, so
+  its keystrokes count as delivered."
+  [events]
+  (let [keystrokes (reduce (fn [acc [type k prevented]]
+                             (cond
+                               (= "keydown" type)
+                               (conj acc {:editing (editing-key? k) :handled (boolean prevented)})
+
+                               (and (seq acc) (#{"beforeinput" "input"} type))
+                               (update-in acc [(dec (count acc)) :handled]
+                                          #(or % (= "input" type) (boolean prevented)))
+
+                               :else acc))
+                           [] events)]
+    (into [] (comp (filter :editing)
+                   (keep-indexed (fn [i {:keys [handled]}] (when-not handled i))))
+          keystrokes)))
+
+(defn- common-prefix-length [a b]
+  (count (take-while true? (map = a b))))
+
+(defn- retype-lost-keystrokes
+  "`el` should hold `want`. While recorded keystrokes show some went missing, put
+  them back with the keyboard alone: Backspace to the first character that differs
+  and type on from there, so the page sees ordinary typing. Throws when keystrokes
+  keep going missing; the ex-data has lengths, never the text, which may be a secret."
+  [driver el want recorded watch]
+  (loop [try-num 1
+         [value events :as recorded] recorded]
+    (let [lost (some-> events swallowed-keystrokes not-empty)]
+      (cond
+        (or (nil? recorded) (nil? lost) (= want value))
+        nil
+
+        (< try-num robust-fill-tries)
+        (let [have (codepoints value)
+              need (codepoints want)
+              kept (common-prefix-length have need)]
+          (log/debugf "Element %s swallowed %d keystroke(s); typing again from position %d"
+                      el (count lost) kept)
+          (watch)
+          (send-keys-el driver el (str (str/join (repeat (- (count have) kept) k/backspace))
+                                       (str/join (drop kept need))))
+          (recur (inc try-num) (try-read #(js-execute driver recorded-keystrokes-js (el->ref el)))))
+
+        :else
+        (throw+ {:type            :etaoin/keystrokes-lost
+                 :message         "The browser keeps swallowing keystrokes typed into the element"
+                 :el              el
+                 :tries           try-num
+                 :lost            (count lost)
+                 :expected-length (count want)
+                 :actual-length   (count value)})))))
+
+(defn- type-robustly
+  "Call `type!`, which types `text` into `el`, recording the keystrokes `el` gets,
+  then put back any the browser swallowed. Returns what `type!` returns."
+  [driver el text type!]
+  (if-not (and (robust-fill? driver) (checkable-text? text))
+    (type!)
+    (let [watch  #(try-read (fn [] (js-execute driver watch-keystrokes-js (el->ref el))))
+          state  (watch)
+          result (type!)]
+      (when-let [[before max-length] state]
+        (let [recorded (try-read #(js-execute driver recorded-keystrokes-js (el->ref el)))
+              want     (str before text)]
+          (when-not (and (nat-int? max-length) (> (count want) max-length))
+            (retype-lost-keystrokes driver el want recorded watch))))
+      result)))
+
 (defn fill-el
   "Have `driver` fill input element `el` with `text` (and optionally `more` text).
+
+  If the browser swallows some of the keystrokes, as AutoFill can, types them
+  again. See [`:robust-fill`](/doc/01-user-guide.adoc#opt-robust-fill).
 
   https://www.w3.org/TR/webdriver2/#dfn-element-send-keys"
   [driver el text & more]
   {:pre [(some? el)]}
-  (execute {:driver driver
-            :method :post
-            :path   [:session (:session driver) :element el :value]
-            :data   {:text (str/join (apply make-input* text more))}}))
+  (let [text (str/join (apply make-input* text more))]
+    (type-robustly driver el text #(send-keys-el driver el text))))
 
 (defn fill-active
   "Have `driver` fill active element with `text` (and optionally `more` text)."
@@ -2831,17 +2966,22 @@
                 pause-max    0.2}} opts
 
         rand-char (fn [] (-> 26 rand-int (+ 97) char))
-        wait-key  (fn [] (wait (min (rand) pause-max)))]
-    (click-el driver el)
-    (wait-key)
-    (doseq [c (codepoints text)]
-      (when (< (rand) mistake-prob)
-        (fill-el driver el (rand-char))
+        wait-key  (fn [] (wait (min (rand) pause-max)))
+        ;; record the whole run of keystrokes and repair once at the end
+        keystroke (assoc driver :robust-fill false)]
+    (type-robustly
+      driver el text
+      (fn []
+        (click-el driver el)
         (wait-key)
-        (fill-el driver el k/backspace)
-        (wait-key))
-      (fill-el driver el c)
-      (wait-key))))
+        (doseq [c (codepoints text)]
+          (when (< (rand) mistake-prob)
+            (fill-el keystroke el (rand-char))
+            (wait-key)
+            (fill-el keystroke el k/backspace)
+            (wait-key))
+          (fill-el keystroke el c)
+          (wait-key))))))
 
 (defn fill-human
   "Have `driver` fill element found by `q` with `text` as if it were a real human using `opts`.
@@ -3307,8 +3447,11 @@
   `:host` and `:port` parameters are ignored.
 
   -- `:locator` is a string determs what algorithm to use by default
-  when finding elements on a page."
-  [type & [{:keys [port host webdriver-url locator]}]]
+  when finding elements on a page.
+
+  -- `:robust-fill` is a boolean, true by default: fill fns type again any
+  keystrokes the browser swallows. Pass false to switch it off."
+  [type & [{:keys [port host webdriver-url locator robust-fill]}]]
   (let [host    (or host "127.0.0.1")
         url     (make-url host port)
         driver  (util/assoc-some {:type   type
@@ -3316,7 +3459,8 @@
                                   :port    port
                                   :url     url ;; NOTE: not great that this is also used on input to indicate default browser url
                                   :locator locator}
-                                 :webdriver-url webdriver-url)]
+                                 :webdriver-url webdriver-url
+                                 :robust-fill robust-fill)]
     (if webdriver-url
       (log/debugf "Created driver: %s %s" (name type) (util/strip-url-creds webdriver-url))
       (log/debugf "Created driver: %s %s:%s" (name type) host port))

@@ -19,6 +19,11 @@ A release with an intentional breaking changes is marked with:
 //   (adjust these in publish.clj as you see fit)
 == Unreleased
 
+* Minor breaking
+** Fill fns now type again any keystrokes the browser swallows, as Safari AutoFill can in login forms.
+Each fill makes two extra script calls; the new `:robust-fill` driver option, on by default, switches this off with `false`.
+({person}andriytyurnikov[@andriytyurnikov])
+
 == v1.1.44 - 2026-12-04 [[v1.1.44]]
 
 * Changes

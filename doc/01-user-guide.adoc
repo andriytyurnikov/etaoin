@@ -154,7 +154,11 @@ Use current versions.
 Some ways to install WebDrivers:
 
 * Google link:{url-chromedriver}[Chrome Driver] +
-** macOS: `brew install chromedriver`
+** macOS: (download manually) +
+Homebrew no longer installs `chromedriver`: its cask is disabled because the binary does not pass the macOS Gatekeeper check. +
+Download the build matching your Chrome's major version.
+If you download it with a web browser, macOS quarantines it and refuses to run it; clear the flag with:
+`xattr -d com.apple.quarantine chromedriver`
 ** Windows: `scoop install chromedriver`
 ** Download: link:{url-chromedriver-dl}[Official Chromedriver download]
 
@@ -1067,6 +1071,7 @@ For multiple inputs, use `fill-human-multi`
 
 WARNING: The fill human functions can compete with browser form/input autocomplete and occassionally give unexpected results.
 We noticed this in our own tests for Microsoft Edge running on macOS.
+Safari can swallow keystrokes the same way; the <<opt-robust-fill>> driver option types those again.
 
 === Mouse Clicks
 
@@ -2495,6 +2500,28 @@ _Example:_ See <<http-proxy>> for an example usage.
 A *WebDriver*'s capabilities can be vendor-specific and can specify preferred options.
 Read WebDriver vendor docs before setting anything here.
 While reading docs, note that Etaoin passes along `:capabilities` under `firstMatch`.
+
+[id=opt-robust-fill,reftext=`:robust-fill`]
+=== `:robust-fill`
+
+_Default:_ `true`
+
+_Example:_ `:robust-fill false`
+
+Browser AutoFill can swallow keystrokes while a fill fn types.
+Safari, with AutoFill of user names and passwords on, sometimes loses one of the first characters typed into the user name field of a login form.
+
+`fill`, `fill-active`, `fill-multi` and the fill human fns record the key and input events a field gets while they type.
+A keystroke the field got but did not act on, with nothing preventing it, was swallowed.
+Etaoin then presses Backspace back to the first character that differs and types on from there, using only the keyboard, so the page sees ordinary typing.
+After 3 tries in all it throws `:etaoin/keystrokes-lost`, whose ex-data has counts and lengths, never the text, which might be a secret.
+
+A field that changes or rejects what is typed, such as one with an input mask, still gets its input events, so Etaoin leaves its value alone.
+
+Only text, search, tel and password inputs and textareas are checked, and only when the text has no special keys or line breaks and fits the field's maxlength.
+
+Each fill makes two extra script calls, which you may notice against a remote WebDriver.
+Switch it off with `:robust-fill false` on the driver, or for a single call with `(fill (assoc driver :robust-fill false) q text)`.
 
 === Using Headless Drivers [[headless]]
 
