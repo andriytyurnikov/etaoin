@@ -13,6 +13,7 @@
   (:require
    [clojure.java.io :as io]
    [clojure.string :as str]
+   [clojure.test :as t]
    [clojure.tools.cli :as cli]
    [etaoin.api :as api]
    [etaoin.ide.flow :as flow]
@@ -90,13 +91,21 @@ Options:")
 (defn- run-script
   "
   Run a Selenium IDE file. The `source` is something
-  that might be `slurp`ed.
+  that might be `slurp`ed. Exits with status 1 when
+  a verify command fails.
   "
   [source {:keys [driver-name params] :as options}]
 
   (let [opt (select-keys options opt-fields)]
-    (api/with-driver driver-name params driver
-      (flow/run-ide-script driver source opt))))
+    ;; verify commands report a failure with clojure.test/is,
+    ;; which counts it only where report counters are bound
+    (binding [t/*report-counters* (ref t/*initial-report-counters*)]
+      (api/with-driver driver-name params driver
+        (flow/run-ide-script driver source opt))
+      (let [{:keys [fail error]} @t/*report-counters*
+            failed               (+ fail error)]
+        (when (pos? failed)
+          (util/exit 1 "%d verify command(s) failed" failed))))))
 
 (defn -main
   "The main CLI entrypoint.

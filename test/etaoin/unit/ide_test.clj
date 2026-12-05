@@ -2,7 +2,10 @@
   (:require
    [clojure.test :as t :refer [deftest is testing]]
    [etaoin.api :as e]
+   [etaoin.ide.flow :as flow]
    [etaoin.ide.impl.api :as ide-api]
+   [etaoin.ide.main :as main]
+   [etaoin.impl.util :as util]
    [etaoin.keys :as k]
    [etaoin.test-report])
   (:import [clojure.lang ExceptionInfo]))
@@ -79,3 +82,17 @@
   (is (= {:css "[name=\"say \\\"hi\\\" \\\\o/\"]"} (ide-api/make-query "name=say \"hi\" \\o/")))
   (is (= {:css "[data-x=\"a=b\"]"} (ide-api/make-query "data-x=a=b")))
   (is (= {:css "[disabled]"} (ide-api/make-query "disabled"))))
+
+(deftest cli-exits-with-1-when-a-verify-fails
+  (doseq [[verified exit-code] [[true nil] [false 1]]]
+    (testing (str "verified " verified)
+      (let [exit (atom nil)]
+        (with-redefs [e/boot-driver       (fn [& _] ::driver)
+                      e/quit              (fn [& _])
+                      flow/run-ide-script (fn [_driver _source _opt]
+                                            (is verified "a verify command"))
+                      util/exit           (fn [code & _] (reset! exit code))]
+          ;; a failing verify prints its report to *test-out*
+          (binding [t/*test-out* (java.io.StringWriter.)]
+            (main/-main "--resource" "ide/test.side")))
+        (is (= exit-code @exit))))))

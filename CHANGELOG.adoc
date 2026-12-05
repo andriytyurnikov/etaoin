@@ -19,6 +19,11 @@ A release with an intentional breaking changes is marked with:
 //   (adjust these in publish.clj as you see fit)
 == Unreleased
 
+* Minor breaking
+** The `etaoin.ide.main` CLI now exits with status 1 when a `verify` command fails.
+It used to print the failure and exit with status 0, so a script or CI job could not tell; a failing `assert` command already stopped the run with a non-zero status.
+({person}andriytyurnikov[@andriytyurnikov])
+
 * Changes
 ** {issue}727[#727]: IDE file playback is now tested on Safari.
 On Safari, the IDE tests skip one `assertText` check and the `sendKeys` test, where safaridriver's Get Element Text and Element Send Keys behave differently from chromedriver and geckodriver; the user guide describes both.
